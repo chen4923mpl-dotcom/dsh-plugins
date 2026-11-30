@@ -1,0 +1,58 @@
+{
+  "format": 1,
+  "title": {
+    "en": "dsh-plugins",
+    "zh": "dsh-plugins 自用插件"
+  },
+  "metadata": {
+    "categories": {
+      "tools": {
+        "title": {
+          "en": "Tools",
+          "zh": "工具"
+        }
+      }
+    },
+    "labels": {}
+  },
+  "plugins": [
+    {
+      "author": "chen4923mpl-dotcom",
+      "description": {
+        "en": "Runtime proxy toggle for DeepSeek Harness: switch outbound traffic between a proxy and direct connections from the plugin config page. Off (direct) by default.",
+        "zh": "DeepSeek Harness 运行时代理开关：在插件配置页切换出站流量走代理或直连，默认关闭（直连）。"
+      },
+      "homepage": "https://github.com/chen4923mpl-dotcom/dsh-plugins",
+      "metadata": {
+        "category": "tools",
+        "keywords": [
+          "proxy",
+          "network"
+        ],
+        "labels": []
+      },
+      "name": "dsh-plugin-proxy-toggle",
+      "repository": {
+        "directory": "proxy-toggle",
+        "url": "https://github.com/chen4923mpl-dotcom/dsh-plugins"
+      },
+      "title": {
+        "en": "Proxy Toggle",
+        "zh": "代理开关"
+      },
+      "versions": [
+        {
+          "engines": {},
+          "publishTimestamp": 1764518400,
+          "source": {
+            "commit": "0000000000000000000000000000000000000000",
+            "path": "proxy-toggle",
+            "type": "git",
+            "url": "https://github.com/chen4923mpl-dotcom/dsh-plugins"
+          },
+          "version": "0.1.0"
+        }
+      ]
+    }
+  ]
+}

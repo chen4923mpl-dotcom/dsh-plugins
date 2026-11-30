@@ -1,0 +1,10 @@
+# dsh-plugin-proxy-toggle bundle patch: inserts the proxy-toggle plugin row.
+# The row carries the neutral defaults (off = direct); the user layer of a
+# profile (its own cordis.patch.yml, written by the Plugins page) wins over
+# this layer per row, which is how the GUI toggle persists.
+- insert:
+    - id: proxy-toggle
+      name: 'dsh-plugin-proxy-toggle'
+      config:
+        enabled: false
+        proxyUrl: 'http://127.0.0.1:10808'

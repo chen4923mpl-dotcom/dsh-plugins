@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "esModuleInterop": true,
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "outDir": "lib/types",
+    "paths": {
+      "@deepseek-ai/cordis": [
+        "../../deepseek-harness/vendor/cordis/lib/types/index.d.ts"
+      ],
+      "@deepseek-ai/dsh-http-proxy": [
+        "../../deepseek-harness/packages/util/http-proxy/lib/types/index.d.ts"
+      ],
+      "@deepseek-ai/schemastery": [
+        "../../deepseek-harness/vendor/schemastery/lib/types/index.d.ts"
+      ],
+      "@deepseek-ai/dsh-http-proxy/src/policy.ts": [
+        "../../deepseek-harness/packages/util/http-proxy/lib/types/policy.d.ts"
+      ]
+    },
+    "rootDir": "src",
+    "skipLibCheck": true,
+    "sourceMap": false,
+    "strict": true,
+    "target": "es2024"
+  },
+  "include": [
+    "src"
+  ]
+}
