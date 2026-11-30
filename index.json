@@ -45,7 +45,7 @@
           "engines": {},
           "publishTimestamp": 1764518400,
           "source": {
-            "commit": "0000000000000000000000000000000000000000",
+            "commit": "1c546769272c444f75408732ae7a81d060569dcb",
             "path": "proxy-toggle",
             "type": "git",
             "url": "https://github.com/chen4923mpl-dotcom/dsh-plugins"
