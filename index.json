@@ -43,6 +43,17 @@
       "versions": [
         {
           "engines": {},
+          "publishTimestamp": 1796118213,
+          "source": {
+            "commit": "071d1b58d56ba686d40f2949f9fe2180d293d7c2",
+            "path": "proxy-toggle",
+            "type": "git",
+            "url": "https://github.com/chen4923mpl-dotcom/dsh-plugins"
+          },
+          "version": "0.2.1"
+        },
+        {
+          "engines": {},
           "publishTimestamp": 1796117520,
           "source": {
             "commit": "93b7bb83bb62e8af69a44c67be4dff3b0d62b0c5",
