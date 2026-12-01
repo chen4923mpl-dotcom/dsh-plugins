@@ -8,6 +8,13 @@ export function apply(ctx) {
   ctx.inject(['connection', 'sessionPersistence', 'workspaceRegistry', 'storageDomain'], scope => {
     const services = hostServices(scope)
     const trash = createTrash(services)
+    const describeError = error => {
+      if (!(error instanceof TrashError)) scope.logger?.warn('会话管理操作失败 %s', error)
+      return {
+        error: error instanceof TrashError ? error.message : '会话操作失败，请查看宿主日志后重试',
+        status: error instanceof TrashError ? error.status : 500,
+      }
+    }
     scope.connection.fetch.register({
       path: '/api/dsh-plugin-session-delete',
       methods: ['GET', 'POST'],
@@ -36,6 +43,19 @@ export function apply(ctx) {
           }
           const args = await request.json().catch(() => null)
           if (!args || typeof args.action !== 'string') return response({ error: '请求无效' }, 400)
+          if (args.action === 'list-sessions') return response({ items: await trash.listSessions() })
+          if (args.action === 'batch') {
+            const { operation, sessionIds, confirmed, acknowledged } = args
+            if (!['move', 'restore', 'purge', 'direct-delete'].includes(operation)
+              || !Array.isArray(sessionIds) || !sessionIds.length
+              || (operation === 'move' && confirmed !== true)
+              || (['purge', 'direct-delete'].includes(operation) && acknowledged !== true)) {
+              return response({ error: '批量操作无效或尚未确认' }, 400)
+            }
+            const keys = sessionIds.map(sessionKey)
+            if (new Set(keys).size !== keys.length) return response({ error: '批量操作包含重复会话 ID' }, 400)
+            return response(await trash.batch(operation, sessionIds, describeError))
+          }
           if (args.action !== 'clear') sessionKey(args.sessionId)
           switch (args.action) {
             case 'inspect': return response(await services.describe(args.sessionId))
@@ -45,6 +65,10 @@ export function apply(ctx) {
               return response({ item: await trash.move(args.sessionId, title) })
             }
             case 'restore': return response({ item: await trash.restore(args.sessionId) })
+            case 'direct-delete':
+              if (args.acknowledged !== true) break
+              await trash.directDelete(args.sessionId)
+              return response({ ok: true })
             case 'purge':
               if (args.acknowledged !== true) break
               await trash.purge(args.sessionId)
@@ -56,11 +80,8 @@ export function apply(ctx) {
           }
           return response({ error: '操作无效或尚未确认' }, 400)
         } catch (error) {
-          if (!(error instanceof TrashError)) scope.logger.warn('会话回收站操作失败 %s', error)
-          return response(
-            { error: error instanceof TrashError ? error.message : '回收站操作失败，请查看宿主日志后重试' },
-            error instanceof TrashError ? error.status : 500,
-          )
+          const detail = describeError(error)
+          return response({ error: detail.error }, detail.status)
         }
       },
     })

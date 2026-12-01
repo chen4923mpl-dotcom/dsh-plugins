@@ -1,7 +1,7 @@
 {
   "name": "dsh-plugin-session-delete",
-  "version": "0.1.0",
-  "description": "DeepSeek Harness 会话删除与回收站",
+  "version": "0.2.0",
+  "description": "DeepSeek Harness 会话管理、批量删除与回收站",
   "type": "module",
   "main": "./src/index.js",
   "exports": {

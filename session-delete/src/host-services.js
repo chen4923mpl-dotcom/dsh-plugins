@@ -37,6 +37,16 @@ export function hostServices(ctx) {
   const live = id => get('agents')?.get(id)
   const activity = id => ctx.waterfall?.('workspace/session-activity', { sessionId: id }, async () => []) ?? []
 
+  function workspaceTitles() {
+    const table = domain('workspace')?.table('workspaces')
+    const records = table ? [...table.entries()].map(([, record]) => record) : workspace()?.list() ?? []
+    const titles = new Map()
+    for (const record of records) {
+      for (const id of record.sessionIds) if (!titles.has(id)) titles.set(id, record.title)
+    }
+    return titles
+  }
+
   async function describe(id) {
     let running = false
     let title
@@ -149,6 +159,7 @@ export function hostServices(ctx) {
   return {
     persistence: () => get('sessionPersistence'),
     describe,
+    workspaceTitles,
     quiesce,
     accounting,
     async removeAccounting(id, saved) {

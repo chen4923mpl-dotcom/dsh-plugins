@@ -91,6 +91,63 @@ export function createTrash(services, home) {
     return { persistence, snapshot }
   }
 
+  async function listSessions() {
+    const snapshots = (await services.persistence().list()).map(snapshot => {
+      try {
+        return { ...snapshot, key: sessionKey(snapshot.header.id) }
+      } catch {
+        return snapshot
+      }
+    })
+    const counts = new Map()
+    const rows = []
+    for (const { key } of snapshots) {
+      if (key) counts.set(key, (counts.get(key) ?? 0) + 1)
+    }
+    const workspaces = services.workspaceTitles()
+    for (const { key, header, location, sizeBytes } of snapshots) {
+      const id = header.id
+      const { title, running } = key ? await services.describe(id) : {}
+      const workspace = key && variants(id).map(spelling => workspaces.get(spelling)).find(Boolean)
+      let lastActivityAt = null
+      let manageable = false
+      if (key && location?.kind === 'jsonl' && path.resolve(location.path) === location.path) {
+        try {
+          paths.source(id, path.dirname(location.path))
+          const info = lstat(location.path)
+          if (info?.isFile() && info.nlink === 1) {
+            lastActivityAt = info.mtimeMs
+            manageable = counts.get(key) === 1
+          }
+        } catch (error) {
+          if (!(error instanceof TrashError)) throw error
+        }
+      }
+      rows.push({ sessionId: id, title: title || id, running, manageable, lastActivityAt,
+        createdAt: header.createdAt, bytes: sizeBytes ?? null, workspace: workspace || header.cwd || '未分组' })
+    }
+    return rows.sort((left, right) => (right.lastActivityAt ?? right.createdAt) - (left.lastActivityAt ?? left.createdAt))
+  }
+
+  async function withSource(id, operation) {
+    const initial = paths.locate(id)
+    if (initial) sizeOfDirectory(initial)
+    await services.quiesce(id)
+    const located = paths.locate(id)
+    if (!located) throw new TrashError('在 DSH_HOME/sessions 中找不到独立会话日志目录', 404)
+    const { persistence, snapshot } = await stored(id)
+    const originalPath = snapshot ? paths.source(id, path.dirname(snapshot.location.path)) : located
+    if (originalPath !== located) throw new TrashError('宿主与本地会话路径不一致')
+    sizeOfDirectory(originalPath)
+    const writer = await persistence?.open?.(snapshot?.header.id ?? path.basename(originalPath), 'write')
+    try {
+      const safeSource = paths.source(id, originalPath)
+      return await operation(safeSource, sizeOfDirectory(safeSource), snapshot)
+    } finally {
+      await writer?.close()
+    }
+  }
+
   async function finishMove(id, item, data) {
     paths.guard(paths.trash, item.payload)
     await services.removeAccounting(id, data.accounting)
@@ -116,22 +173,9 @@ export function createTrash(services, home) {
       paths.source(existingId, data.originalPath)
     }
     const key = existingId ?? id
-    const initial = paths.locate(id)
-    if (initial) sizeOfDirectory(initial)
     const info = await services.describe(id)
     const accounting = services.accounting(id)
-    await services.quiesce(id)
-    const located = paths.locate(id)
-    if (!located) throw new TrashError('在 DSH_HOME/sessions 中找不到独立会话日志目录', 404)
-    const { persistence, snapshot } = await stored(id)
-    const originalPath = snapshot ? paths.source(id, path.dirname(snapshot.location.path)) : located
-    if (originalPath !== located) throw new TrashError('宿主与本地会话路径不一致')
-    sizeOfDirectory(originalPath)
-    const writer = await persistence?.open?.(snapshot?.header.id ?? path.basename(originalPath), 'write')
-    let writerClosed = false
-    try {
-      const safeSource = paths.source(id, originalPath)
-      const bytes = sizeOfDirectory(safeSource)
+    const data = await withSource(id, (originalPath, bytes, snapshot) => {
       const data = {
         sessionId: key,
         title: (info.title || displayTitle || id).slice(0, 300),
@@ -140,13 +184,22 @@ export function createTrash(services, home) {
       }
       if (!existingId) fs.mkdirSync(item.dir, { mode: 0o700 })
       write(item, data)
-      fs.renameSync(safeSource, item.payload)
-      await writer?.close()
-      writerClosed = true
-      return await finishMove(key, item, data)
-    } finally {
-      if (!writerClosed) await writer?.close()
-    }
+      fs.renameSync(originalPath, item.payload)
+      return data
+    })
+    return finishMove(key, item, data)
+  }
+
+  async function directDelete(id) {
+    sessionKey(id)
+    const persistence = services.persistence()
+    if (!persistence?.stat || !persistence.open) throw new TrashError('宿主持久化写入锁不可用')
+    await withSource(id, async originalPath => {
+      await services.removeAccounting(id, services.accounting(id))
+      const safeSource = paths.source(id, originalPath)
+      sizeOfDirectory(safeSource)
+      fs.rmSync(safeSource, { recursive: true })
+    })
   }
 
   async function restore(id) {
@@ -181,11 +234,27 @@ export function createTrash(services, home) {
     fs.rmSync(paths.guard(paths.trash, item.dir), { recursive: true })
   }
 
+  const operations = { move, restore, purge, 'direct-delete': directDelete }
   return {
     list: () => serial(list),
+    listSessions: () => serial(listSessions),
     move: (id, title) => serial(() => move(id, title)),
     restore: id => serial(() => restore(id)),
     purge: id => serial(() => purge(id)),
+    directDelete: id => serial(() => directDelete(id)),
+    batch: (action, ids, reportError) => serial(async () => {
+      const succeeded = []
+      const failed = []
+      for (const sessionId of ids) {
+        try {
+          await operations[action](sessionId)
+          succeeded.push(sessionId)
+        } catch (error) {
+          failed.push({ sessionId, ...reportError(error) })
+        }
+      }
+      return { succeeded, failed }
+    }),
     clear: () => serial(() => {
       const rows = list()
       if (rows.some(row => !['ready', 'purging'].includes(row.phase))) {
