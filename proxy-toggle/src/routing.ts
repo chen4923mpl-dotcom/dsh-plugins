@@ -14,6 +14,7 @@ export const mainlandDomains = [
   'kuaishou.com', 'ksapisrv.com', 'xiaohongshu.com', 'xhscdn.com', 'amap.com', 'autonavi.com',
   'ctrip.com', 'qunar.com', 'sogou.com', 'sohu.com', 'iqiyi.com', 'youku.com',
   'cctv.com', 'people.com.cn', 'gov.cn', 'chinamobile.com', 'chinatelecom.com.cn',
+  'xingchiapi.com',
 ]
 
 const domainSuffixes = ['localhost', 'cn', 'local', 'lan', 'home', ...mainlandDomains]

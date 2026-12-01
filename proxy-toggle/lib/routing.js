@@ -13,6 +13,7 @@ export const mainlandDomains = [
     'kuaishou.com', 'ksapisrv.com', 'xiaohongshu.com', 'xhscdn.com', 'amap.com', 'autonavi.com',
     'ctrip.com', 'qunar.com', 'sogou.com', 'sohu.com', 'iqiyi.com', 'youku.com',
     'cctv.com', 'people.com.cn', 'gov.cn', 'chinamobile.com', 'chinatelecom.com.cn',
+    'xingchiapi.com',
 ];
 const domainSuffixes = ['localhost', 'cn', 'local', 'lan', 'home', ...mainlandDomains];
 const lanIPv4 = ['10.0.0.0/8', '127.0.0.0/8', '169.254.0.0/16', '172.16.0.0/12', '192.168.0.0/16'];
