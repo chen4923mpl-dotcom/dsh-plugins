@@ -1,5 +1,4 @@
 node_modules/
+.refs/
+session-delete-brief.md
 *.log
-.DS_Store
-# NOTE: lib/ is committed on purpose — dsh installs git packages without a
-# build step, so the built output must ship in the repository.

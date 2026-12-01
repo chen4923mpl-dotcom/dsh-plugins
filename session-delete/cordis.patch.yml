@@ -1,0 +1,5 @@
+# The client roster discovers ./client through the mounted row's dsh.client
+# manifest. A second host row would mount the server plugin twice.
+- insert:
+    - id: session-delete
+      name: dsh-plugin-session-delete
