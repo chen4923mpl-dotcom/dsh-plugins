@@ -8,3 +8,5 @@
       config:
         enabled: false
         proxyUrl: 'http://127.0.0.1:10808'
+        systemProxy: false
+        selfTest: true

@@ -1,47 +1,57 @@
-# dsh-plugin-proxy-toggle — DeepSeek Harness 代理开关
+# dsh-plugin-proxy-toggle v0.2.0
 
-给 DeepSeek Harness（dsh）桌面端加一个**运行时代理开关**：在插件配置页里打开，dsh 的全部出站请求（包括模型对话流量）就走你指定的代理；关掉就直连。不用改启动器、不用重启软件。
+在 DeepSeek Harness（dsh）插件配置页开启中国大陆分流。dsh 宿主的全局
+`fetch` 使用这套规则，包括「发现」页的索引和仓库详情请求。
 
-## 行为
+## 安装与配置
 
-- **默认关闭 = 直连。** 刚装好时什么都不改变。
-- 打开开关后，新发起的请求走 `proxyUrl` 指定的代理；已经在进行的请求不受影响。
-- 开关状态保存在当前配置档（profile）里，下次启动仍然生效。
-- 只支持 `http://` / `https://` 代理地址（例如本机 v2rayN 的混合端口 `http://127.0.0.1:10808`）；SOCKS 地址不支持，填了会被拒绝并在日志里提示。
-- 本机回环地址（127.0.0.1、localhost 等）永远直连，不会绕进代理。
+在 dsh 的「插件」页打开「安装第三方插件」，填写
+`git+https://github.com/chen4923mpl-dotcom/dsh-plugins.git#path:proxy-toggle`，
+或选择本地 `proxy-toggle` 目录。确认当前配置档的已安装 bundle 已启用，
+再打开插件配置页里的 `enabled`。配置变化后，新请求使用重新加载的规则。
 
-## 安装（图形界面，不用命令行）
+| 配置项 | 默认值 | 用途 |
+| --- | --- | --- |
+| `enabled` | `false` | 开启宿主分流。关掉时恢复开启前的 dispatcher 和代理环境。通常即恢复直连。 |
+| `proxyUrl` | `http://127.0.0.1:10808` | HTTP(S) 代理地址，例如 v2rayN 的本地混合端口。 |
+| `systemProxy` | `false` | 在 Windows 上为当前用户安装系统 PAC。 |
+| `selfTest` | `true` | 每次启用或重新加载配置时检查两条路由。 |
 
-任选一种：
+启用后，本机、局域网、`.cn`、`.local`、`.lan`、`.home`、内置大陆服务域名和
+大陆 IPv4 段直连。域名列表在 `src/routing.ts`。大陆 IPv4 表取自 APNIC 的
+2026-11-30 委派快照，合并相邻前缀时保留地址边界。该快照记录资源委派，
+当前使用地可能不同。IPv6 除回环、私有和链路本地地址外走代理。
+[APNIC 委派数据](https://rsync.apnic.net/stats/apnic/2026/delegated-apnic-extended-20261130.gz)
 
-1. **从 Git 仓库安装**：打开 dsh → 左侧栏「插件」→ 右上角「Add plugin」旁的小箭头 →「安装第三方插件」→ 填仓库地址并指定子目录：
-   `git+https://github.com/chen4923mpl-dotcom/dsh-plugins.git#path:proxy-toggle`
-   （也可以先点开仓库的某次提交，把地址固定到提交：`...git#<40 位 commit>#path:proxy-toggle`。）
-2. **从「发现」页安装**：左侧栏「插件」→「发现」标签 → 管理索引源，添加本仓库的 `index.json` 地址（仓库根目录），之后就能在列表里点「安装」。
-3. **从本地目录安装**：把本仓库克隆/下载到本地后，同样走「安装第三方插件」，选本地目录 `proxy-toggle` 文件夹。
+其他目的地经 HTTP CONNECT 交给代理，宿主无需先解析目标域名。代理连接失败时，
+请求直接报错。子进程可从环境继承 HTTP(S) 代理和域名绕行列表，各工具对
+`NO_PROXY` 的匹配能力有所不同。
 
-装好后在「插件」页的「已安装」列表里能看到 **dsh-plugin-proxy-toggle**，把它启用。
+宿主日志的 `[proxy-toggle] self-test:` 行显示两条结果。代理探针请求发布仓库的
+GitHub Raw 索引，预期 HTTP 200。直连探针请求 npmmirror，收到任意 HTTP 响应
+即说明连接成功。探针报错时插件继续运行。
 
-## 使用
+## Windows 系统代理
 
-1. 在「插件」页点开 **dsh-plugin-proxy-toggle** 的配置页。
-2. `enabled` 开关：开 = 走代理，关 = 直连。切换后对新请求立即生效（后台切换约需一瞬），不用重启。
-3. `proxyUrl`：代理地址，默认 `http://127.0.0.1:10808`。用别的代理软件/端口时改这里（注意：走代理前要先确保代理软件本身开着）。
+开启 `systemProxy` 后，插件在 `127.0.0.1` 的临时端口提供独立的 HTTP
+`/proxy.pac`。安装 PAC 的系统客户端可以直接访问该端点，无需 dsh UI
+连接或认证。PAC 使用与宿主相同的地址、域名列表和匹配规则。默认代理地址
+生成 `PROXY 127.0.0.1:10808`，HTTPS 代理生成 `HTTPS` 指令，
+需客户端支持。PAC 只包含代理的主机与端口。
 
-## 卸载
+插件保存 Windows 当前用户 Internet Settings 注册表的 `ProxyEnable`、
+`ProxyServer` 和 `AutoConfigURL`，再设置 PAC 并刷新 WinINet。关闭或正常
+卸载插件时恢复原来的值和类型，并停止 PAC 端点。其他平台会记录提示并继续
+使用宿主分流。系统代理只适用于读取 Windows 系统代理设置的应用。
 
-「插件」页里先把该插件关掉（关掉即恢复直连），再点卸载并确认。卸载不影响任何会话数据。
+## 构建与测试
 
-## 原理（给好奇的人）
-
-dsh 启动时已经把「启动环境里的代理设置」装成了进程级出站策略（undici 全局 dispatcher）。本插件在加载时用自己的配置重新解析并安装一份策略，盖过启动时的那份；配置变化时 Cordis 会重启本插件的 fiber，旧策略被还原、新策略生效。关闭开关时装的是显式直连策略，所以「关」就是直连，与启动环境无关。
-
-## 开发
-
-源码在 `src/index.ts`（Cordis function plugin：`name` / `Config` / `apply`）。`lib/` 是构建产物并随仓库提交（Git 安装不会跑构建）。在本仓库的 deepseek-harness 源码树旁重新构建：
+使用同级 `deepseek-harness` 源码目录及其已安装的开发依赖构建。
+`lib/` 随 bundle 分发，Git 安装直接使用构建产物。
 
 ```sh
-# 需要 deepseek-harness 仓库位于 ../deepseek-harness（仅类型解析用）
-node ../deepseek-harness/node_modules/.bin/tsc -p tsconfig.build.json
-mv lib/index.d.ts lib/types/index.d.ts
+cd proxy-toggle
+npm install --ignore-scripts
+npm run build
+npm test
 ```
