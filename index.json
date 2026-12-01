@@ -53,6 +53,45 @@
           "version": "0.1.0"
         }
       ]
+    },
+    {
+      "author": "chen4923mpl-dotcom",
+      "description": {
+        "en": "Delete DeepSeek Harness sessions safely: sidebar menu and header trash button move sessions into a recoverable trash first; permanent purge only from the trash page in Settings. Zero network, zero telemetry.",
+        "zh": "为 DeepSeek Harness 补上会话删除：侧栏菜单与会话头垃圾桶先把会话移入回收站（可恢复），彻底删除只在设置里的回收站页进行。零外网、零遥测。"
+      },
+      "homepage": "https://github.com/chen4923mpl-dotcom/dsh-plugins",
+      "metadata": {
+        "category": "tools",
+        "keywords": [
+          "session",
+          "delete",
+          "trash"
+        ],
+        "labels": []
+      },
+      "name": "dsh-plugin-session-delete",
+      "repository": {
+        "directory": "session-delete",
+        "url": "https://github.com/chen4923mpl-dotcom/dsh-plugins"
+      },
+      "title": {
+        "en": "Session Delete & Trash",
+        "zh": "会话删除与回收站"
+      },
+      "versions": [
+        {
+          "engines": {},
+          "publishTimestamp": 1764585600,
+          "source": {
+            "commit": "ad40c686dca8dc935ae9300cef4a032ab8c50ffe",
+            "path": "session-delete",
+            "type": "git",
+            "url": "https://github.com/chen4923mpl-dotcom/dsh-plugins"
+          },
+          "version": "0.1.0"
+        }
+      ]
     }
   ]
 }
