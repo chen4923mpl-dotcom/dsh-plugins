@@ -1,9 +1,5 @@
 {
   "format": 1,
-  "title": {
-    "en": "dsh-plugins",
-    "zh": "dsh-plugins 自用插件"
-  },
   "metadata": {
     "categories": {
       "tools": {
@@ -125,6 +121,50 @@
           "version": "0.1.0"
         }
       ]
+    },
+    {
+      "author": "chen4923mpl-dotcom",
+      "description": {
+        "en": "Session relay for DeepSeek Harness: counts model turns per session and, at a configurable threshold (default 90, ahead of the 100-turn session cap), generates a handoff pack (human summary + machine JSON) through a side-channel model call that costs no session turns. New sessions in the same workspace auto-inject the latest pack. Zero telemetry.",
+        "zh": "DeepSeek Harness 会话接力：按会话统计模型回复轮数，到阈值（默认 90，赶在 100 轮会话上限之前）时经旁路调用生成接力包（人读摘要＋机器 JSON），不占会话轮数；同工作区新会话自动注入最新接力包。零遥测。"
+      },
+      "homepage": "https://github.com/chen4923mpl-dotcom/dsh-plugins",
+      "metadata": {
+        "category": "tools",
+        "keywords": [
+          "session",
+          "relay",
+          "handoff",
+          "context"
+        ],
+        "labels": []
+      },
+      "name": "dsh-plugin-session-relay",
+      "repository": {
+        "directory": "session-relay",
+        "url": "https://github.com/chen4923mpl-dotcom/dsh-plugins"
+      },
+      "title": {
+        "en": "Session Relay",
+        "zh": "会话接力"
+      },
+      "versions": [
+        {
+          "engines": {},
+          "publishTimestamp": 1796398525,
+          "source": {
+            "commit": "8d037f747f7174d1386e5b8bc1073a98f39e39a0",
+            "path": "session-relay",
+            "type": "git",
+            "url": "https://github.com/chen4923mpl-dotcom/dsh-plugins"
+          },
+          "version": "0.1.0"
+        }
+      ]
     }
-  ]
+  ],
+  "title": {
+    "en": "dsh-plugins",
+    "zh": "dsh-plugins 自用插件"
+  }
 }
