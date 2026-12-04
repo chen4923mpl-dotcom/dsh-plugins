@@ -1,0 +1,8 @@
+- insert:
+    - id: session-relay
+      name: dsh-plugin-session-relay
+      config:
+        enabled: true
+        threshold: 90
+        autoInject: true
+        retention: 5
